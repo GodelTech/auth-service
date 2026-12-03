@@ -48,6 +48,7 @@ class PersistentGrant(BaseModel):
         lazy = 'joined'
     )
     scope = Column(String, default = "openid", nullable=True)
+    nonce = Column(String, nullable=True)
 
     def __str__(self) -> str:  # pragma: no cover
         return f":{self.expiration}"
