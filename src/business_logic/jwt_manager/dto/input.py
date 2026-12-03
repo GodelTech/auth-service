@@ -31,3 +31,4 @@ class IdTokenPayload(BaseJWTPayload):
     picture: Optional[str] = None
     zoneinfo: Optional[str] = None
     locale: Optional[str] = None
+    nonce: Optional[str] = None

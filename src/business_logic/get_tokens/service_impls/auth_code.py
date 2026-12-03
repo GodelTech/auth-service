@@ -1,7 +1,7 @@
 from __future__ import annotations
 import time
 import uuid
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from src.business_logic.get_tokens.dto import RequestTokenModel, ResponseTokenModel
 from src.business_logic.jwt_manager.dto import (
@@ -74,7 +74,8 @@ class AuthorizationCodeTokenService:
         id_token = await self._get_id_token(
             request_data=request_data,
             user_id=user_id,
-            unix_time=current_unix_time
+            unix_time=current_unix_time,
+            nonce=grant.nonce,
         )
         scope = ' '.join(aud)
         await self._persistent_grant_repo.delete_grant(grant=grant)
@@ -116,7 +117,13 @@ class AuthorizationCodeTokenService:
         )
         return self._jwt_manager.encode(payload=payload, algorithm='RS256') 
 
-    async def _get_id_token(self, request_data: RequestTokenModel, user_id: int, unix_time: int) -> str:
+    async def _get_id_token(
+            self,
+            request_data: RequestTokenModel,
+            user_id: int,
+            unix_time: int,
+            nonce: Optional[str] = None,
+    ) -> str:
         payload = IdTokenPayload(
             sub=user_id,
             iss=DOMAIN_NAME,
@@ -125,5 +132,6 @@ class AuthorizationCodeTokenService:
             exp=unix_time + 600,
             jti=str(uuid.uuid4()),
             acr=0,
+            nonce=nonce,
         )
         return self._jwt_manager.encode(payload=payload, algorithm='RS256')

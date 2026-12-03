@@ -31,6 +31,7 @@ class PersistentGrantRepository(BaseRepository):
         scope: Optional[str] = None,
         grant_type: str = "authorization_code",
         expiration_time: int = 600,
+        nonce: Optional[str] = None,
     ) -> None:
         grant_type_id = await self.get_type_id(grant_type)
         client_id_int = await self.get_client_id_int(client_id=client_id)
@@ -42,7 +43,8 @@ class PersistentGrantRepository(BaseRepository):
             "expiration": expiration_time,
             "user_id": user_id,
             "persistent_grant_type_id": grant_type_id,
-            "scope": scope
+            "scope": scope,
+            "nonce": nonce,
         }
 
         await self.session.execute(

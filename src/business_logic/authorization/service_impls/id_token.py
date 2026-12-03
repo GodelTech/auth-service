@@ -99,6 +99,7 @@ class IdTokenAuthService(UpdateRedirectUrlMixin):
             exp=unix_time + self.expiration_time,
             jti=str(uuid.uuid4()),
             acr=0,
+            nonce=request_data.nonce,
         )
         return self._jwt_manager.encode(payload=payload, algorithm="RS256")
 
